@@ -1,0 +1,17 @@
+fileFormatVersion: 2
+guid: d235434ec1e368b49948b22fbabafa53
+timeCreated: 1516198502
+licenseType: Store
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 110043
+  packageName: Modern Loft interior
+  packageVersion: 1.2
+  assetPath: Assets/Modern Loft Interior/Models/Materials/clock.mat
+  uploadId: 618578

@@ -1,0 +1,253 @@
+fileFormatVersion: 2
+guid: c800daa21de3021448b01c428f1555e4
+timeCreated: 1492053027
+licenseType: Store
+ModelImporter:
+  serializedVersion: 19
+  fileIDToRecycleName:
+    100000: //RootNode
+    100002: A8_Bamper_Back
+    100004: A8_Bamper_Front
+    100006: A8_Body
+    100008: A8_Body 1
+    100010: A8_Body_Lod
+    100012: A8_Door_Left
+    100014: A8_Door_Right
+    100016: A8_Hood_Back
+    100018: A8_Hood_Front
+    100020: A8_Lights_Back
+    100022: A8_Lights_Left_Back
+    100024: A8_Lights_Left_Front
+    100026: A8_Lights_Right_Back
+    100028: A8_Lights_Right_Front
+    100030: A8_Salon
+    100032: A8_Shadow_Lod
+    100034: A8_Win2
+    100036: A8_Win_Back
+    100038: A8_Win_Front
+    100040: A8_Win_Left_Door
+    100042: A8_Win_Left_Light_Back
+    100044: A8_Win_Left_Light_Front
+    100046: A8_Win_Right_Door
+    100048: A8_Win_Right_Light_Back
+    100050: A8_Win_Right_Light_Front
+    100052: A8_Body_Physics
+    100054: A8_Dick_Left_Back
+    100056: A8_Dick_Left_Front
+    100058: A8_Dick_Right_Back
+    100060: A8_Dick_Right_Front
+    100062: A8_Tire_Left_Backq
+    100064: A8_Tire_Left_Font
+    100066: A8_Tire_Right_Back
+    100068: A8_Tire_Right_Front
+    100070: A8_Steering_Wheel
+    400000: //RootNode
+    400002: A8_Bamper_Back
+    400004: A8_Bamper_Front
+    400006: A8_Body
+    400008: A8_Body 1
+    400010: A8_Body_Lod
+    400012: A8_Door_Left
+    400014: A8_Door_Right
+    400016: A8_Hood_Back
+    400018: A8_Hood_Front
+    400020: A8_Lights_Back
+    400022: A8_Lights_Left_Back
+    400024: A8_Lights_Left_Front
+    400026: A8_Lights_Right_Back
+    400028: A8_Lights_Right_Front
+    400030: A8_Salon
+    400032: A8_Shadow_Lod
+    400034: A8_Win2
+    400036: A8_Win_Back
+    400038: A8_Win_Front
+    400040: A8_Win_Left_Door
+    400042: A8_Win_Left_Light_Back
+    400044: A8_Win_Left_Light_Front
+    400046: A8_Win_Right_Door
+    400048: A8_Win_Right_Light_Back
+    400050: A8_Win_Right_Light_Front
+    400052: A8_Body_Physics
+    400054: A8_Dick_Left_Back
+    400056: A8_Dick_Left_Front
+    400058: A8_Dick_Right_Back
+    400060: A8_Dick_Right_Front
+    400062: A8_Tire_Left_Backq
+    400064: A8_Tire_Left_Font
+    400066: A8_Tire_Right_Back
+    400068: A8_Tire_Right_Front
+    400070: A8_Steering_Wheel
+    2300000: A8_Bamper_Back
+    2300002: A8_Bamper_Front
+    2300004: A8_Body
+    2300006: A8_Body 1
+    2300008: A8_Body_Lod
+    2300010: A8_Door_Left
+    2300012: A8_Door_Right
+    2300014: A8_Hood_Back
+    2300016: A8_Hood_Front
+    2300018: A8_Lights_Back
+    2300020: A8_Lights_Left_Back
+    2300022: A8_Lights_Left_Front
+    2300024: A8_Lights_Right_Back
+    2300026: A8_Lights_Right_Front
+    2300028: A8_Salon
+    2300030: A8_Shadow_Lod
+    2300032: A8_Win2
+    2300034: A8_Win_Back
+    2300036: A8_Win_Front
+    2300038: A8_Win_Left_Door
+    2300040: A8_Win_Left_Light_Back
+    2300042: A8_Win_Left_Light_Front
+    2300044: A8_Win_Right_Door
+    2300046: A8_Win_Right_Light_Back
+    2300048: A8_Win_Right_Light_Front
+    2300050: A8_Body_Physics
+    2300052: A8_Dick_Left_Back
+    2300054: A8_Dick_Left_Front
+    2300056: A8_Dick_Right_Back
+    2300058: A8_Dick_Right_Front
+    2300060: A8_Tire_Left_Backq
+    2300062: A8_Tire_Left_Font
+    2300064: A8_Tire_Right_Back
+    2300066: A8_Tire_Right_Front
+    2300068: A8_Steering_Wheel
+    3300000: A8_Bamper_Back
+    3300002: A8_Bamper_Front
+    3300004: A8_Body
+    3300006: A8_Body 1
+    3300008: A8_Body_Lod
+    3300010: A8_Door_Left
+    3300012: A8_Door_Right
+    3300014: A8_Hood_Back
+    3300016: A8_Hood_Front
+    3300018: A8_Lights_Back
+    3300020: A8_Lights_Left_Back
+    3300022: A8_Lights_Left_Front
+    3300024: A8_Lights_Right_Back
+    3300026: A8_Lights_Right_Front
+    3300028: A8_Salon
+    3300030: A8_Shadow_Lod
+    3300032: A8_Win2
+    3300034: A8_Win_Back
+    3300036: A8_Win_Front
+    3300038: A8_Win_Left_Door
+    3300040: A8_Win_Left_Light_Back
+    3300042: A8_Win_Left_Light_Front
+    3300044: A8_Win_Right_Door
+    3300046: A8_Win_Right_Light_Back
+    3300048: A8_Win_Right_Light_Front
+    3300050: A8_Body_Physics
+    3300052: A8_Dick_Left_Back
+    3300054: A8_Dick_Left_Front
+    3300056: A8_Dick_Right_Back
+    3300058: A8_Dick_Right_Front
+    3300060: A8_Tire_Left_Backq
+    3300062: A8_Tire_Left_Font
+    3300064: A8_Tire_Right_Back
+    3300066: A8_Tire_Right_Front
+    3300068: A8_Steering_Wheel
+    4300000: A8_Body_Lod
+    4300002: A8_Body
+    4300004: A8_Shadow_Lod
+    4300006: A8_Salon
+    4300008: A8_Door_Left
+    4300010: A8_Door_Right
+    4300012: A8_Bamper_Front
+    4300014: A8_Body
+    4300016: A8_Hood_Front
+    4300018: A8_Bamper_Back
+    4300020: A8_Hood_Back
+    4300022: A8_Win_Back
+    4300024: A8_Win_Front
+    4300026: A8_Win_Left_Door
+    4300028: A8_Win_Left_Light_Back
+    4300030: A8_Win_Left_Light_Front
+    4300032: A8_Win_Right_Door
+    4300034: A8_Win_Right_Light_Back
+    4300036: A8_Win_Right_Light_Front
+    4300038: A8_Win2
+    4300040: A8_Lights_Back
+    4300042: A8_Lights_Left_Back
+    4300044: A8_Lights_Left_Front
+    4300046: A8_Lights_Right_Back
+    4300048: A8_Lights_Right_Front
+    4300050: A8_Body_Physics
+    4300052: A8_Tire_Left_Font
+    4300054: A8_Dick_Left_Front
+    4300056: A8_Dick_Right_Front
+    4300058: A8_Tire_Right_Front
+    4300060: A8_Dick_Left_Back
+    4300062: A8_Dick_Right_Back
+    4300064: A8_Tire_Right_Back
+    4300066: A8_Tire_Left_Backq
+    4300068: A8_Steering_Wheel
+    9500000: //RootNode
+  materials:
+    importMaterials: 1
+    materialName: 0
+    materialSearch: 1
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    animationCompression: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    clipAnimations: []
+    isReadable: 1
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    importBlendShapes: 1
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    optimizeMeshForGPU: 1
+    keepQuads: 0
+    weldVertices: 1
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+  importAnimation: 1
+  copyAvatar: 0
+  humanDescription:
+    serializedVersion: 2
+    human: []
+    skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    rootMotionBoneName: 
+    rootMotionBoneRotation: {x: 0, y: 0, z: 0, w: 1}
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  animationType: 2
+  humanoidOversampling: 1
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

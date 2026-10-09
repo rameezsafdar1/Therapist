@@ -1,0 +1,17 @@
+fileFormatVersion: 2
+guid: cd52500d26af05845a68d1e254c35a40
+timeCreated: 1516817864
+licenseType: Store
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 110043
+  packageName: Modern Loft interior
+  packageVersion: 1.2
+  assetPath: Assets/Modern Loft Interior/Models/Materials/Rattan.mat
+  uploadId: 618578

@@ -1,0 +1,17 @@
+fileFormatVersion: 2
+guid: fc49faf844fcda9479d575bb2be26252
+timeCreated: 1516186483
+licenseType: Store
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 100100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 110043
+  packageName: Modern Loft interior
+  packageVersion: 1.2
+  assetPath: Assets/Modern Loft Interior/Prefabs/Stairs.prefab
+  uploadId: 618578

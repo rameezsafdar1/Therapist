@@ -1,0 +1,17 @@
+fileFormatVersion: 2
+guid: 8a4f7ef9c4374144dbb78cbd60cfc341
+timeCreated: 1516875512
+licenseType: Store
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 100100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 110043
+  packageName: Modern Loft interior
+  packageVersion: 1.2
+  assetPath: Assets/Modern Loft Interior/Prefabs/Ceiling lamp 2.prefab
+  uploadId: 618578

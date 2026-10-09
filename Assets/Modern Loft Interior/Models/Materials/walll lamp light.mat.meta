@@ -1,0 +1,17 @@
+fileFormatVersion: 2
+guid: 341ca64c22c10bb40a2dbcaa03f8974a
+timeCreated: 1516633263
+licenseType: Store
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 110043
+  packageName: Modern Loft interior
+  packageVersion: 1.2
+  assetPath: Assets/Modern Loft Interior/Models/Materials/walll lamp light.mat
+  uploadId: 618578

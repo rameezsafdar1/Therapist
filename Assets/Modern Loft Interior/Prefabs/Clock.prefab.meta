@@ -1,0 +1,17 @@
+fileFormatVersion: 2
+guid: 489abcbfddf2f694fa9f0caf3ed1797a
+timeCreated: 1516198646
+licenseType: Store
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 100100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 110043
+  packageName: Modern Loft interior
+  packageVersion: 1.2
+  assetPath: Assets/Modern Loft Interior/Prefabs/Clock.prefab
+  uploadId: 618578

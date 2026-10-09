@@ -1,0 +1,17 @@
+fileFormatVersion: 2
+guid: 4faf0712999c30a4d81c2f7785e36f04
+timeCreated: 1516187026
+licenseType: Store
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 100100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 110043
+  packageName: Modern Loft interior
+  packageVersion: 1.2
+  assetPath: Assets/Modern Loft Interior/Prefabs/Vase 1.prefab
+  uploadId: 618578

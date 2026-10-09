@@ -1,0 +1,17 @@
+fileFormatVersion: 2
+guid: ef3f1da492e9ce343946f9a5db46fb14
+timeCreated: 1516785035
+licenseType: Store
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 100100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 110043
+  packageName: Modern Loft interior
+  packageVersion: 1.2
+  assetPath: Assets/Modern Loft Interior/Prefabs/TV Remote.prefab
+  uploadId: 618578

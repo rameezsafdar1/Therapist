@@ -1,0 +1,17 @@
+fileFormatVersion: 2
+guid: 8d5faeed6e4e849468e3550c916b20c6
+timeCreated: 1516800618
+licenseType: Store
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 110043
+  packageName: Modern Loft interior
+  packageVersion: 1.2
+  assetPath: Assets/Modern Loft Interior/Models/Materials/wood 5 B.mat
+  uploadId: 618578

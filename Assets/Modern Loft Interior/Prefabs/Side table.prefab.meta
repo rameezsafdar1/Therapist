@@ -1,0 +1,17 @@
+fileFormatVersion: 2
+guid: 8629c102e06aa694987b99ee08831e4a
+timeCreated: 1516181053
+licenseType: Store
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 100100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 110043
+  packageName: Modern Loft interior
+  packageVersion: 1.2
+  assetPath: Assets/Modern Loft Interior/Prefabs/Side table.prefab
+  uploadId: 618578

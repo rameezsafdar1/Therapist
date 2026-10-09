@@ -1,0 +1,17 @@
+fileFormatVersion: 2
+guid: 3e16d0ee3d9bc364cbbf58b027d37319
+timeCreated: 1516186047
+licenseType: Store
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 110043
+  packageName: Modern Loft interior
+  packageVersion: 1.2
+  assetPath: Assets/Modern Loft Interior/Models/Materials/switch.mat
+  uploadId: 618578

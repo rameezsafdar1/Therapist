@@ -1,0 +1,17 @@
+fileFormatVersion: 2
+guid: b82a9c0030626fd479889e93d9a4a841
+timeCreated: 1516630251
+licenseType: Store
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 110043
+  packageName: Modern Loft interior
+  packageVersion: 1.2
+  assetPath: Assets/Modern Loft Interior/Models/Materials/furniture 1.mat
+  uploadId: 618578

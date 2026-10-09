@@ -1,0 +1,17 @@
+fileFormatVersion: 2
+guid: 8f690ee6b157bae49870a7c50ae0a961
+timeCreated: 1516207855
+licenseType: Store
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 110043
+  packageName: Modern Loft interior
+  packageVersion: 1.2
+  assetPath: Assets/Modern Loft Interior/Models/Materials/vase 2.mat
+  uploadId: 618578

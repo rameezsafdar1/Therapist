@@ -1,0 +1,17 @@
+fileFormatVersion: 2
+guid: 8331e90a341d582448a4da7140d97782
+timeCreated: 1516868234
+licenseType: Store
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 110043
+  packageName: Modern Loft interior
+  packageVersion: 1.2
+  assetPath: Assets/Modern Loft Interior/Models/Materials/metallic table.mat
+  uploadId: 618578

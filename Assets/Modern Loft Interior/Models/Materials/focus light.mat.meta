@@ -1,0 +1,17 @@
+fileFormatVersion: 2
+guid: 5b3190b46e54c024fab57081932c9582
+timeCreated: 1516629944
+licenseType: Store
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 110043
+  packageName: Modern Loft interior
+  packageVersion: 1.2
+  assetPath: Assets/Modern Loft Interior/Models/Materials/focus light.mat
+  uploadId: 618578

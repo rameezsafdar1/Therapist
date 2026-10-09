@@ -1,0 +1,17 @@
+fileFormatVersion: 2
+guid: 94587a86d80e3cb46afcd15ca22b1f58
+timeCreated: 1516633552
+licenseType: Store
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 100100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 110043
+  packageName: Modern Loft interior
+  packageVersion: 1.2
+  assetPath: Assets/Modern Loft Interior/Prefabs/Wall lamp.prefab
+  uploadId: 618578

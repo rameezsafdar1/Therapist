@@ -1,0 +1,17 @@
+fileFormatVersion: 2
+guid: a31040f5a35c4cc4ea8d7967cd8f9427
+timeCreated: 1516866315
+licenseType: Store
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 100100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 110043
+  packageName: Modern Loft interior
+  packageVersion: 1.2
+  assetPath: Assets/Modern Loft Interior/Prefabs/Chair 2.prefab
+  uploadId: 618578

@@ -1,0 +1,17 @@
+fileFormatVersion: 2
+guid: ae893e755b980164e986d3e21c8371d9
+timeCreated: 1516959891
+licenseType: Store
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 100100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 110043
+  packageName: Modern Loft interior
+  packageVersion: 1.2
+  assetPath: Assets/Modern Loft Interior/Prefabs/Wall 1.prefab
+  uploadId: 618578

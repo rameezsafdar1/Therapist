@@ -1,0 +1,17 @@
+fileFormatVersion: 2
+guid: 56374b635a778ef4280a772de1d7ee43
+timeCreated: 1516780666
+licenseType: Store
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 100100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 110043
+  packageName: Modern Loft interior
+  packageVersion: 1.2
+  assetPath: Assets/Modern Loft Interior/Prefabs/Table 2.prefab
+  uploadId: 618578

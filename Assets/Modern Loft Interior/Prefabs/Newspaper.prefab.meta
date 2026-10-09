@@ -1,0 +1,17 @@
+fileFormatVersion: 2
+guid: 1eede0f1f15cc134299a67ebc274a86a
+timeCreated: 1516958162
+licenseType: Store
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 100100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 110043
+  packageName: Modern Loft interior
+  packageVersion: 1.2
+  assetPath: Assets/Modern Loft Interior/Prefabs/Newspaper.prefab
+  uploadId: 618578

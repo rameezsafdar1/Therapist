@@ -1,0 +1,17 @@
+fileFormatVersion: 2
+guid: 207f4edd9d2206d408b567d7897121f2
+timeCreated: 1516957397
+licenseType: Store
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 100100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 110043
+  packageName: Modern Loft interior
+  packageVersion: 1.2
+  assetPath: Assets/Modern Loft Interior/Prefabs/Door.prefab
+  uploadId: 618578

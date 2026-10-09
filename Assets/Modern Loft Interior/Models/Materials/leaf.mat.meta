@@ -1,0 +1,17 @@
+fileFormatVersion: 2
+guid: 726848eb1734c3a43ad9032d8ddc5732
+timeCreated: 1516187233
+licenseType: Store
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 110043
+  packageName: Modern Loft interior
+  packageVersion: 1.2
+  assetPath: Assets/Modern Loft Interior/Models/Materials/leaf.mat
+  uploadId: 618578

@@ -1,0 +1,17 @@
+fileFormatVersion: 2
+guid: 28d7e1ffbe436c44da20c312e0673378
+timeCreated: 1516195856
+licenseType: Store
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 110043
+  packageName: Modern Loft interior
+  packageVersion: 1.2
+  assetPath: Assets/Modern Loft Interior/Models/Materials/mirror.mat
+  uploadId: 618578

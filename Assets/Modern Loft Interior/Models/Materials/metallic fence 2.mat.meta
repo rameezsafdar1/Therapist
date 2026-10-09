@@ -1,0 +1,17 @@
+fileFormatVersion: 2
+guid: 8e603b8033ad4ae49bcdb0e637ac0c1d
+timeCreated: 1516186717
+licenseType: Store
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 110043
+  packageName: Modern Loft interior
+  packageVersion: 1.2
+  assetPath: Assets/Modern Loft Interior/Models/Materials/metallic fence 2.mat
+  uploadId: 618578

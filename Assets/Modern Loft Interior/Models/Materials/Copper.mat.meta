@@ -1,0 +1,17 @@
+fileFormatVersion: 2
+guid: 9a7da1a16ebce8248a2352bb0880fa03
+timeCreated: 1516875272
+licenseType: Store
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 110043
+  packageName: Modern Loft interior
+  packageVersion: 1.2
+  assetPath: Assets/Modern Loft Interior/Models/Materials/Copper.mat
+  uploadId: 618578

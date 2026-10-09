@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: 4ed49fb3a68281741a69ceb0e0b0ae35
+timeCreated: 1516864652
+licenseType: Store
+TextScriptImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 110043
+  packageName: Modern Loft interior
+  packageVersion: 1.2
+  assetPath: Assets/Modern Loft Interior/Readme.txt
+  uploadId: 618578

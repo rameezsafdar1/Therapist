@@ -1,0 +1,17 @@
+fileFormatVersion: 2
+guid: afc6e50f5f9a8544299a74c4e5a92458
+timeCreated: 1516957817
+licenseType: Store
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 100100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 110043
+  packageName: Modern Loft interior
+  packageVersion: 1.2
+  assetPath: Assets/Modern Loft Interior/Prefabs/Carpet.prefab
+  uploadId: 618578

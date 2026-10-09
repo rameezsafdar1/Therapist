@@ -1,0 +1,17 @@
+fileFormatVersion: 2
+guid: 8b47ede2197fa6c4b90ab52db78b328c
+timeCreated: 1516189418
+licenseType: Store
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 110043
+  packageName: Modern Loft interior
+  packageVersion: 1.2
+  assetPath: Assets/Modern Loft Interior/Models/Materials/lamp light.mat
+  uploadId: 618578

@@ -1,0 +1,17 @@
+fileFormatVersion: 2
+guid: 70113f0dd75b7fd4c8ae0e49dd897704
+timeCreated: 1516695664
+licenseType: Store
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 110043
+  packageName: Modern Loft interior
+  packageVersion: 1.2
+  assetPath: Assets/Modern Loft Interior/Models/Materials/fabric 2 C.mat
+  uploadId: 618578
