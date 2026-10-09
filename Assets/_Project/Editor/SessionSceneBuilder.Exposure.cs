@@ -92,6 +92,7 @@ namespace TherapistVR.Editor
             BuildFence(Group("Fence", root.transform), wood, x: HilltopEdgeX - 2f, fromZ: -40f, toZ: RoadStraightEnd + 10f);
 
             BuildTrees(Group("Trees", root.transform));
+            BuildDressing(root.transform);
 
             var sun = new GameObject("Sun").AddComponent<Light>();
             sun.transform.SetParent(root.transform, false);
@@ -368,6 +369,7 @@ namespace TherapistVR.Editor
             var bounds = RendererBounds(car);
             float groundY = wheels.Min(w => w.GetComponent<Renderer>().bounds.min.y);
             car.transform.position += new Vector3(parent.position.x - bounds.center.x, parent.position.y - groundY, parent.position.z - bounds.center.z);
+            AddEngineSound(car);
             return car;
         }
 

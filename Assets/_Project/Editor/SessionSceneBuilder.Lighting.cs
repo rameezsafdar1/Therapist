@@ -65,13 +65,10 @@ namespace TherapistVR.Editor
             var sun = exposure.transform.Find("Sun");
             if (sun != null && sun.TryGetComponent(out Light light)) light.lightmapBakeType = LightmapBakeType.Mixed;
             if (exposure.TryGetComponent(out EnvironmentSettings env))
-                SetFields(env, new System.Collections.Generic.Dictionary<string, object>
-                {
-                    { "ambientFromSkybox", true },
-                    // Merged when the exposure is first shown; the car and the wind-swayed trees stay separate.
-                    { "staticGeometry", new[] { "Ground", "Road", "ParkingArea", "Fence" }
-                        .Select(n => exposure.transform.Find(n)).Where(t => t != null).Select(t => (Object)t.gameObject).ToArray() },
-                });
+            {
+                SetFields(env, new System.Collections.Generic.Dictionary<string, object> { { "ambientFromSkybox", true } });
+                SetStaticGeometry(env, exposure.transform); // the car, trees and grass (wind) stay separate
+            }
 
             // The car's paint and glass reflect the hilltop instead of only the sky.
             var old = exposure.transform.Find("RoadReflections");

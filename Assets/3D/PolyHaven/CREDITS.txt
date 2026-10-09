@@ -1,0 +1,14 @@
+Exposure environment props and sounds. All CC0 (public domain): free for commercial use, no
+attribution required; listed here so their origin stays on record.
+
+Models and textures - Poly Haven (https://polyhaven.com), CC0
+  wooden_picnic_table, metal_trash_can, rock_07, utility_box_01 (1K glTF)
+  gravel_road texture (1K) -> Assets/_Project/Textures/Ground/gravel_road_*_1k.jpg
+
+Sounds - BigSoundBank (https://bigsoundbank.com), Joseph Sardin, CC0
+  #0097 Countryside (wind in the trees, insects, birds)  -> Assets/Audio/BigSoundBank/0097.mp3
+  #0187 Car (Arrival, Stop, Departure), Citroen Saxo 1.1 -> Assets/Audio/BigSoundBank/0187.mp3
+  Loops cut from these by the scene builder: Assets/Audio/Countryside_Loop.wav, Engine_IdleLoop.wav
+
+Generated in code (SessionSceneBuilder.Dressing.cs): grass and wildflower atlas, grass colour
+variation, road sign faces.
