@@ -3,6 +3,7 @@
 // base stays planted) plus a fast leaf flutter. Each tree gets its own phase from its position,
 // so a grove never moves in lockstep. Used for both leaves (flutter on) and trunks (flutter off).
 // Trees must not be statically batched: the sway uses each object's own origin and height.
+// With _Billboard on, a flat card is instead turned to face the camera (the distant tree LOD).
 Shader "TherapistVR/FoliageWind"
 {
     Properties
@@ -21,6 +22,8 @@ Shader "TherapistVR/FoliageWind"
         _Flutter ("Leaf Flutter (m)", Range(0, 0.1)) = 0.015
         _FlutterSpeed ("Flutter Speed", Range(0, 20)) = 7
         _Translucency ("Leaf Translucency", Range(0, 1)) = 0.35
+        [Header(Billboard)]
+        [Toggle] _Billboard ("Camera-Facing Card (distant LOD)", Float) = 0
     }
 
     SubShader
@@ -44,6 +47,7 @@ Shader "TherapistVR/FoliageWind"
             float _Flutter;
             float _FlutterSpeed;
             half _Translucency;
+            float _Billboard;
         CBUFFER_END
 
         float3 ApplyWind(float3 positionOS)
@@ -64,6 +68,29 @@ Shader "TherapistVR/FoliageWind"
             float flutter = sin(_Time.y * _FlutterSpeed + leaf) * _Flutter * height;
             positionWS += float3(flutter, flutter * 0.6, flutter * 0.8);
             return positionWS;
+        }
+
+        // Distant LOD: a flat card (X across, Y up, in object space) turned about the object's vertical
+        // axis to face the camera, so it never shows edge-on. No wind: it's far away.
+        float3 BillboardWorld(float3 positionOS, out float3 normalWS)
+        {
+            float3 pivot = GetObjectToWorldMatrix()._m03_m13_m23;
+            float scale = length(GetObjectToWorldMatrix()._m00_m10_m20);
+            float3 toCamera = _WorldSpaceCameraPos - pivot;
+            toCamera.y = 0;
+            toCamera = normalize(toCamera + float3(1e-4, 0, 0));
+            normalWS = toCamera;
+            float3 right = float3(toCamera.z, 0, -toCamera.x);
+            return pivot + (right * positionOS.x + float3(0, positionOS.y, 0)) * scale;
+        }
+
+        float3 VertexWorld(float3 positionOS, float3 normalOS, out float3 normalWS)
+        {
+            normalWS = float3(0, 1, 0);
+            if (_Billboard > 0.5)
+                return BillboardWorld(positionOS, normalWS);
+            normalWS = TransformObjectToWorldNormal(normalOS);
+            return ApplyWind(positionOS);
         }
 
         half SampleAlpha(float2 uv)
@@ -112,9 +139,10 @@ Shader "TherapistVR/FoliageWind"
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_TRANSFER_INSTANCE_ID(input, output);
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
-                output.positionWS = ApplyWind(input.positionOS.xyz);
+                float3 normalWS;
+                output.positionWS = VertexWorld(input.positionOS.xyz, input.normalOS, normalWS);
                 output.positionCS = TransformWorldToHClip(output.positionWS);
-                output.normalWS = TransformObjectToWorldNormal(input.normalOS);
+                output.normalWS = normalWS;
                 output.uv = TRANSFORM_TEX(input.uv, _BaseMap);
                 output.fogFactor = ComputeFogFactor(output.positionCS.z);
                 return output;
@@ -234,7 +262,8 @@ Shader "TherapistVR/FoliageWind"
                 Varyings output;
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
-                output.positionCS = TransformWorldToHClip(ApplyWind(input.positionOS.xyz));
+                float3 normalWS;
+                output.positionCS = TransformWorldToHClip(VertexWorld(input.positionOS.xyz, float3(0, 1, 0), normalWS));
                 output.uv = TRANSFORM_TEX(input.uv, _BaseMap);
                 return output;
             }

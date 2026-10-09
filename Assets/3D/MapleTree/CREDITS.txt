@@ -1,0 +1,6 @@
+"Maple tree" (Sugar Maple, Acer saccharum) by atrodler
+https://sketchfab.com/3d-models/maple-tree-4b27adcf92f644bdabf8ecc6c5bef399
+Licensed under CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+
+Modified for this project: merged into a single mesh, scaled to metres, ground disc removed,
+textures re-exported, and a billboard LOD generated (see Assets/_Project/Editor/SessionSceneBuilder.Trees.cs).

@@ -29,7 +29,6 @@ namespace TherapistVR.Editor
         // Plain factory paint instead of the pack's liveries: dark slate-blue metallic.
         static readonly Color CarPaintColor = new Color(0.13f, 0.17f, 0.22f);
         const int CarTextureMaxSizeAndroid = 1024;   // the car never fills enough of the view to need 2K
-        const string TreePrefabs = "Assets/Tree_Packs/URP_Tree_Pack/Prefabs/URP_Tree_";
 
         // Layout (local metres).
         const float RoadHalfWidth = 3.5f;
@@ -51,7 +50,6 @@ namespace TherapistVR.Editor
 
             var grass = LitTextured("Ground_Grass", GroundTextures + "leafy_grass_diff_2k.jpg", GroundTextures + "leafy_grass_nor_gl_2k.jpg", new Vector2(240f, 240f), 0.05f);
             grass.SetColor("_BaseColor", new Color(0.72f, 0.95f, 0.6f)); // push the photo towards the lush green of the HDRI hilltop
-            TintTreeLeaves(new Color(0.72f, 0.85f, 0.68f));
             var roadAsphalt = LitTextured("Road_Asphalt", GroundTextures + "asphalt_02_diff_2k.jpg", GroundTextures + "asphalt_02_nor_gl_2k.jpg", new Vector2(1.75f, 37f), 0.2f);
             var lotAsphalt = LitTextured("Parking_Asphalt", GroundTextures + "asphalt_02_diff_2k.jpg", GroundTextures + "asphalt_02_nor_gl_2k.jpg", new Vector2(3.2f, 12f), 0.2f);
             var bendAsphalt = LitTextured("Bend_Asphalt", GroundTextures + "asphalt_02_diff_2k.jpg", GroundTextures + "asphalt_02_nor_gl_2k.jpg", new Vector2(1.75f, 1.6f), 0.2f);
@@ -180,25 +178,25 @@ namespace TherapistVR.Editor
         /// </summary>
         static void BuildTrees(Transform parent)
         {
+            var maples = MaplePrefabs();
+            if (maples.Length == 0) return;
             var rng = new System.Random(11);
             float R(float a, float b) => a + (float)rng.NextDouble() * (b - a);
-            int[] leafy = { 1, 3 };
+            void Maple(Vector3 p, float yaw, float scale) => Tree(parent, maples[rng.Next(maples.Length)], p, yaw, scale);
 
-            Tree(parent, 1, new Vector3(-18f, 0f, 5f), 40f, 1.7f);                     // framing tree, just behind the lot's curb
-            Tree(parent, 3, new Vector3(HilltopEdgeX - 0.5f, 0f, -14f), 200f, 1.4f);   // behind-right, by the fence
+            // The maple is ~8.3 m at scale 1.
+            Maple(new Vector3(-18f, 0f, 5f), 40f, 1.25f);                              // framing tree, just behind the lot's curb
+            Maple(new Vector3(HilltopEdgeX - 0.5f, 0f, -14f), 200f, 1.05f);            // behind-right, by the fence
 
             for (float z = 18f; z < RoadStraightEnd + 40f; z += R(16f, 28f))           // sparse along the fence
-                Tree(parent, leafy[rng.Next(2)], new Vector3(HilltopEdgeX - R(0.5f, 1.5f), 0f, z), R(0, 360), R(1.1f, 1.6f));
+                Maple(new Vector3(HilltopEdgeX - R(0.5f, 1.5f), 0f, z), R(0, 360), R(0.8f, 1.15f));
 
             for (int i = 0; i < 45; i++)                                               // groves behind the lot
-            {
-                float x = R(-120f, -20f), z = R(-40f, 220f);
-                Tree(parent, leafy[rng.Next(2)], new Vector3(x, 0f, z), R(0, 360), R(1.2f, 2.0f));
-            }
+                Maple(new Vector3(R(-120f, -20f), 0f, R(-40f, 220f)), R(0, 360), R(0.85f, 1.4f));
             for (int i = 0; i < 14; i++)                                               // beyond the bend
             {
                 var p = new Vector3(R(-80f, 0f), 0f, R(RoadStraightEnd + 25f, 230f));
-                if (!NearBend(p, clearance: 9f)) Tree(parent, leafy[rng.Next(2)], p, R(0, 360), R(1.3f, 2.0f));
+                if (!NearBend(p, clearance: 9f)) Maple(p, R(0, 360), R(0.9f, 1.4f));
             }
         }
 
@@ -213,83 +211,12 @@ namespace TherapistVR.Editor
             return angle >= -5f && angle <= BendDegrees + 5f && Mathf.Abs(d.magnitude - BendRadius) < RoadHalfWidth + clearance;
         }
 
-        /// <summary>
-        /// The pack's leaves read yellow-green in golden-hour light; darken them slightly. Also keep
-        /// distant canopies full: alpha-cutout leaves thin out in lower mipmaps unless the importer
-        /// preserves alpha coverage at the material's cutoff.
-        /// </summary>
-        static void TintTreeLeaves(Color tint)
+        static void Tree(Transform parent, GameObject prefab, Vector3 position, float yaw, float scale)
         {
-            foreach (var guid in AssetDatabase.FindAssets("t:Material", new[] { "Assets/Tree_Packs" }))
-            {
-                var mat = AssetDatabase.LoadAssetAtPath<Material>(AssetDatabase.GUIDToAssetPath(guid));
-                if (mat == null || !mat.name.Contains("Leaf") || !mat.HasProperty("_BaseColor")) continue;
-                mat.SetColor("_BaseColor", tint);
-                EditorUtility.SetDirty(mat);
-
-                float cutoff = mat.HasProperty("_Cutoff") ? mat.GetFloat("_Cutoff") : 0.5f;
-                var tex = mat.GetTexture("_BaseMap");
-                if (tex == null || AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(tex)) is not TextureImporter importer) continue;
-                if (importer.mipMapsPreserveCoverage && Mathf.Approximately(importer.alphaTestReferenceValue, cutoff)) continue;
-                importer.mipmapEnabled = true;
-                importer.mipMapsPreserveCoverage = true;
-                importer.alphaTestReferenceValue = cutoff;
-                importer.SaveAndReimport();
-            }
-        }
-
-        static void Tree(Transform parent, int kind, Vector3 position, float yaw, float scale)
-        {
-            var asset = AssetDatabase.LoadAssetAtPath<GameObject>($"{TreePrefabs}{kind}.prefab");
-            if (asset == null)
-            {
-                Debug.LogWarning($"[TherapistVR] Tree prefab {kind} not found");
-                return;
-            }
-            var go = (GameObject)PrefabUtility.InstantiatePrefab(asset, parent);
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
             go.transform.localPosition = position;
             go.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
             go.transform.localScale = Vector3.one * scale;
-
-            foreach (var r in go.GetComponentsInChildren<Renderer>(true))
-            {
-                var mats = r.sharedMaterials;
-                for (int i = 0; i < mats.Length; i++)
-                    if (mats[i] != null) mats[i] = WindMaterial(mats[i]);
-                r.sharedMaterials = mats;
-            }
-        }
-
-        static readonly Dictionary<Material, Material> windMaterials = new Dictionary<Material, Material>();
-
-        /// <summary>
-        /// A FoliageWind copy of a tree material (same texture, tint and cutout). Leaves get flutter
-        /// and translucency; trunks only sway, so the whole tree bends together.
-        /// </summary>
-        static Material WindMaterial(Material source)
-        {
-            if (windMaterials.TryGetValue(source, out var cached) && cached != null) return cached;
-
-            bool leaf = source.HasProperty("_AlphaClip") && source.GetFloat("_AlphaClip") > 0.5f;
-            string folder = System.IO.Path.GetFileName(System.IO.Path.GetDirectoryName(System.IO.Path.GetDirectoryName(AssetDatabase.GetAssetPath(source))));
-            var mat = new Material(Shader.Find("TherapistVR/FoliageWind")) { name = $"{folder}_{source.name}_Wind" };
-            mat.SetTexture("_BaseMap", source.GetTexture("_BaseMap"));
-            mat.SetTextureScale("_BaseMap", source.GetTextureScale("_BaseMap"));
-            mat.SetColor("_BaseColor", source.GetColor("_BaseColor"));
-            mat.SetFloat("_Cutoff", source.HasProperty("_Cutoff") ? source.GetFloat("_Cutoff") : 0.5f);
-            mat.SetFloat("_AlphaClip", leaf ? 1f : 0f);
-            if (leaf) mat.EnableKeyword("_ALPHATEST_ON"); else mat.DisableKeyword("_ALPHATEST_ON");
-            mat.SetFloat("_Cull", source.HasProperty("_Cull") ? source.GetFloat("_Cull") : 2f);
-            mat.SetFloat("_Flutter", leaf ? 0.015f : 0f);
-            mat.SetFloat("_Translucency", leaf ? 0.35f : 0f);
-            mat.renderQueue = leaf ? (int)RenderQueue.AlphaTest : (int)RenderQueue.Geometry;
-            mat.enableInstancing = true;
-
-            var saved = SaveMaterial(mat);
-            saved.renderQueue = mat.renderQueue;
-            if (leaf) saved.EnableKeyword("_ALPHATEST_ON"); else saved.DisableKeyword("_ALPHATEST_ON");
-            windMaterials[source] = saved;
-            return saved;
         }
 
         // ------------------------------------------------------------------ Vehicle
