@@ -94,6 +94,8 @@ namespace TherapistVR
                    && Time.realtimeSinceStartup < timeout)
                 yield return null;
 
+            // A command that arrived meanwhile (e.g. Go To Exposure) places the rig and fades in itself.
+            if (State == SessionState.Transitioning) yield break;
             MoveRigTo(State == SessionState.Exposure ? exposureSpawn : SafeSpawn);
             fader.FadeTo(0f, normalFadeSeconds);
         }

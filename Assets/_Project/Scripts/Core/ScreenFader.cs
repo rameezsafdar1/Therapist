@@ -17,6 +17,7 @@ namespace TherapistVR
         MeshRenderer meshRenderer;
         MaterialPropertyBlock block;
         Coroutine running;
+        int fadeId;
         float alpha;
         float proximity;
 
@@ -52,12 +53,17 @@ namespace TherapistVR
             Apply();
         }
 
-        /// <summary>Starts a fade and returns a yield-able handle for it.</summary>
-        public Coroutine FadeTo(float target, float seconds)
+        /// <summary>
+        /// Starts a fade and returns a yield-able handle that completes when this fade finishes or a
+        /// newer fade replaces it. (Yielding on the fade's own Coroutine would wait forever once it is
+        /// stopped, freezing whatever was waiting, e.g. a session transition.)
+        /// </summary>
+        public CustomYieldInstruction FadeTo(float target, float seconds)
         {
             if (running != null) StopCoroutine(running);
+            int id = ++fadeId;
             running = StartCoroutine(Fade(Mathf.Clamp01(target), seconds));
-            return running;
+            return new WaitWhile(() => fadeId == id && running != null);
         }
 
         IEnumerator Fade(float target, float seconds)
