@@ -12,7 +12,9 @@ namespace TherapistVR.Editor
     /// The patient stands at the edge of a small asphalt parking area beside a two-lane road that runs
     /// straight ahead (+Z) for ~120 m — the car is placed along it at exact distances — then bends away.
     /// To the right, past a wooden fence, the hilltop ends and the HDRI's valley shows below.
-    /// Lighting is realtime (sun + shadows), so it never interferes with the safe space's baked lighting.
+    /// The sun is Mixed: direct light and shadows stay realtime (the car moves, the trees sway), while
+    /// bounce light and contact shadows are baked into the static road, lot, curbs and fence (see
+    /// <see cref="PrepareExposureLighting"/> and the TherapistVR > Bake Exposure Lighting menu).
     /// Everything is built in local coordinates under a root placed at <see cref="ExposureOffset"/>.
     /// </summary>
     public static partial class SessionSceneBuilder
@@ -98,7 +100,7 @@ namespace TherapistVR.Editor
             sun.intensity = 1.35f;
             sun.shadows = LightShadows.Hard;
             sun.shadowStrength = 0.85f;
-            sun.lightmapBakeType = LightmapBakeType.Realtime;
+            sun.lightmapBakeType = LightmapBakeType.Mixed; // realtime direct + baked bounce (IndirectOnly)
             Vector3 toSun = Quaternion.Euler(-SunElevation, SunAzimuth, 0f) * Vector3.forward;
             sun.transform.rotation = Quaternion.LookRotation(-toSun);
 
@@ -115,11 +117,14 @@ namespace TherapistVR.Editor
                 { "ambientSky", new Color(0.52f, 0.62f, 0.78f) },
                 { "ambientEquator", new Color(0.62f, 0.60f, 0.54f) },
                 { "ambientGround", new Color(0.24f, 0.28f, 0.17f) },
+                { "ambientFromSkybox", true },
                 { "fog", true },
                 { "fogColor", new Color(0.74f, 0.78f, 0.82f) },
                 { "fogStart", 70f },
                 { "fogEnd", 480f },
             });
+            AssignSkyReflection(env, "Exposure");
+            PrepareExposureLighting(root);
             return root;
         }
 

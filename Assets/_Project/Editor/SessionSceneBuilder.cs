@@ -82,7 +82,7 @@ namespace TherapistVR.Editor
                 EditorUtility.SetDirty(AssetDatabase.LoadAssetAtPath<Material>(AssetDatabase.GUIDToAssetPath(guid)));
             AssetDatabase.SaveAssets(); // persist material tweaks made after SaveMaterial (tints, render queues)
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
-            Debug.Log($"[TherapistVR] Built {ScenePath}");
+            Debug.Log($"[TherapistVR] Built {ScenePath}. Run TherapistVR > Bake Exposure Lighting next: a rebuild clears the bake.");
         }
 
         static void StripTemplate(UnityEngine.SceneManagement.Scene scene)

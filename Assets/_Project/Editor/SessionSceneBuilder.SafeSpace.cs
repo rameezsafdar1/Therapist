@@ -105,6 +105,7 @@ namespace TherapistVR.Editor
                 { "ambientGround", new Color(0.10f, 0.08f, 0.06f) },
                 { "fog", false },
             });
+            AssignSkyReflection(env, "SafeSpace");
             return root;
         }
 
@@ -529,36 +530,11 @@ namespace TherapistVR.Editor
 
         // ------------------------------------------------------------------ Lighting bake
 
+        /// <summary>
+        /// Bakes the safe space together with the exposure environment: a scene has one set of baked
+        /// lighting, so baking either alone would discard the other's lightmaps.
+        /// </summary>
         [MenuItem("TherapistVR/Bake Safe Space Lighting")]
-        public static void BakeLighting()
-        {
-            var settings = new LightingSettings
-            {
-                name = "SessionLighting",
-                bakedGI = true,
-                realtimeGI = false,
-                lightmapper = LightingSettings.Lightmapper.ProgressiveGPU,
-                lightmapResolution = 12f,
-                lightmapPadding = 4,
-                lightmapMaxSize = 1024,
-                directionalityMode = LightmapsMode.NonDirectional,
-                ao = true,
-                aoMaxDistance = 0.6f,
-                aoExponentIndirect = 1f,
-                aoExponentDirect = 0f,
-                directSampleCount = 32,
-                indirectSampleCount = 256,
-                environmentSampleCount = 128,
-                maxBounces = 2,
-                lightmapCompression = LightmapCompression.NormalQuality,
-                mixedBakeMode = MixedLightingMode.IndirectOnly,
-            };
-            string path = "Assets/_Project/Scenes/SessionLighting.lighting";
-            AssetDatabase.DeleteAsset(path);
-            AssetDatabase.CreateAsset(settings, path);
-            Lightmapping.lightingSettings = settings;
-            Lightmapping.BakeAsync();
-            Debug.Log("[TherapistVR] Lighting bake started (see the progress bar in the bottom-right of the editor)");
-        }
+        public static void BakeLighting() => BakeSceneLighting(includeSafeSpace: true);
     }
 }
