@@ -21,13 +21,14 @@ namespace TherapistVR.Editor
 
         const string HillsHdri = TextureDir + "/Sky/hilly_terrain_01_4k.hdr";
         const string GroundTextures = TextureDir + "/Ground/";
-        // Generic Passenger Car Pack: all ten cars live in one FBX, laid out in a showroom circle.
-        const string CarPack = "Assets/3D/generic-passenger-car-pack/";
-        const string CarModel = CarPack + "source/fab.fbx";
-        const string CarName = "Wagon";              // body object "<CarName> Body"; textures "<CarName>_Metallic" etc.
-        const string CarPaint = "WagonBlue";         // albedo texture for the body
-        const string CarWheels = "Wheel_A";          // wheel texture set for this car
-        const float CarFrontYaw = 0f;                // yaw that makes the car face +Z once its showroom yaw is removed
+        // Street-racing car pack: one prefab per car, ~40 separate parts, Built-in Standard materials and
+        // racing liveries baked into the body texture. Baller is a stock-looking mid-size SUV.
+        const string CarName = "Baller";
+        const string CarPrefab = "Assets/Cars/" + CarName + "/Prefab/" + CarName + "_01.prefab";
+        const string MeshDir = "Assets/_Project/Meshes";
+        // Plain factory paint instead of the pack's liveries: dark slate-blue metallic.
+        static readonly Color CarPaintColor = new Color(0.13f, 0.17f, 0.22f);
+        const int CarTextureMaxSizeAndroid = 1024;   // the car never fills enough of the view to need 2K
         const string TreePrefabs = "Assets/Tree_Packs/URP_Tree_Pack/Prefabs/URP_Tree_";
 
         // Layout (local metres).
@@ -300,9 +301,6 @@ namespace TherapistVR.Editor
             var visual = Group("Visual", root.transform);
 
             var car = BuildCarModel(visual);
-            var renderers = car.GetComponentsInChildren<Renderer>();
-            var bounds = renderers[0].bounds;
-            foreach (var r in renderers) bounds.Encapsulate(r.bounds);
 
             // Soft contact shadow, for distances beyond the realtime shadow range.
             var shadowMat = SoftSprite("Blob_Shadow", new Color(0f, 0f, 0f, 0.35f), BlendMode.SrcAlpha, BlendMode.OneMinusSrcAlpha);
@@ -311,11 +309,9 @@ namespace TherapistVR.Editor
             shadow.name = "BlobShadow";
             Object.DestroyImmediate(shadow.GetComponent<Collider>());
             shadow.transform.SetParent(visual, false);
-            shadow.transform.localPosition = new Vector3(0f, 0.03f, 0f);
-            shadow.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            shadow.transform.localScale = new Vector3(bounds.size.x * 1.4f, bounds.size.z * 1.15f, 1f);
             shadow.GetComponent<MeshRenderer>().sharedMaterial = shadowMat;
             shadow.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+            FitBlobShadow(shadow.transform, car);
 
             visual.gameObject.SetActive(false);
 
@@ -331,88 +327,231 @@ namespace TherapistVR.Editor
         }
 
         /// <summary>
-        /// Extracts one car (body + its four wheels) from the pack's showroom FBX, turns it to face +Z,
-        /// centres it on <paramref name="parent"/> with the wheels on the ground, and gives it proper
-        /// URP materials (the FBX assigns one shared, wrong texture to every car).
+        /// Rebuilds just the car inside the open Session scene, leaving everything else (including the
+        /// SessionController's reference to the vehicle) untouched.
+        /// </summary>
+        [MenuItem("TherapistVR/Rebuild Exposure Vehicle")]
+        static void RebuildVehicleInScene()
+        {
+            var exposure = UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects()
+                .FirstOrDefault(g => g.name == "Exposure");
+            var visual = exposure != null ? exposure.transform.Find("Vehicle/Visual") : null;
+            if (visual == null)
+            {
+                Debug.LogError("[TherapistVR] Open the Session scene first (no Exposure/Vehicle/Visual found).");
+                return;
+            }
+
+            // Renderer bounds are empty on inactive objects, and both of these are normally inactive.
+            bool exposureActive = exposure.activeSelf, visualActive = visual.gameObject.activeSelf;
+            exposure.SetActive(true);
+            visual.gameObject.SetActive(true);
+
+            var old = visual.Find("Car");
+            if (old != null) Object.DestroyImmediate(old.gameObject);
+            var car = BuildCarModel(visual);
+            car.transform.SetAsFirstSibling();
+            var shadow = visual.Find("BlobShadow");
+            if (shadow != null) FitBlobShadow(shadow, car);
+
+            visual.gameObject.SetActive(visualActive);
+            exposure.SetActive(exposureActive);
+            AssetDatabase.SaveAssets();
+            UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(exposure.scene);
+            Debug.Log($"[TherapistVR] Rebuilt the exposure vehicle ({CarName}). Save the scene to keep it.");
+        }
+
+        static void FitBlobShadow(Transform shadow, GameObject car)
+        {
+            var bounds = RendererBounds(car);
+            shadow.localPosition = new Vector3(0f, 0.03f, 0f);
+            shadow.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            shadow.localScale = new Vector3(bounds.size.x * 1.4f, bounds.size.z * 1.15f, 1f);
+        }
+
+        static Bounds RendererBounds(GameObject go)
+        {
+            var renderers = go.GetComponentsInChildren<Renderer>();
+            var bounds = renderers[0].bounds;
+            foreach (var r in renderers) bounds.Encapsulate(r.bounds);
+            return bounds;
+        }
+
+        /// <summary>
+        /// Builds the exposure car from the pack prefab, trimmed for Quest: its ~40 parts are merged into
+        /// one body mesh (a submesh per material) plus four wheels that <see cref="WheelSpin"/> rolls, the
+        /// hidden LOD/physics parts are dropped, and the Built-in materials are replaced with URP ones
+        /// (plain paint instead of the racing livery). The car faces +Z, centred on
+        /// <paramref name="parent"/> with its tyres on the ground.
         /// </summary>
         static GameObject BuildCarModel(Transform parent)
         {
-            var asset = AssetDatabase.LoadAssetAtPath<GameObject>(CarModel);
-            var pack = (GameObject)PrefabUtility.InstantiatePrefab(asset);
-            PrefabUtility.UnpackPrefabInstance(pack, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
-
-            var body = pack.transform.Find($"{CarName} Body");
-            float showroomYaw = body.eulerAngles.y;
-            var wheels = pack.GetComponentsInChildren<Transform>()
-                .Where(t => t.name.StartsWith("Wheel") && t.GetComponent<Renderer>() != null)
-                .OrderBy(t => Vector3.Distance(t.position, body.position))
-                .Take(4).ToList();
-
             var car = new GameObject("Car");
-            car.transform.position = body.position;
-            body.SetParent(car.transform, true);
-            foreach (var w in wheels) w.SetParent(car.transform, true);
-            Object.DestroyImmediate(pack); // the other nine cars and the showroom platform
-
-            // Undo the showroom yaw so the car faces +Z, then parent under the vehicle and centre it.
-            car.transform.rotation = Quaternion.Euler(0f, CarFrontYaw - showroomYaw, 0f);
-            car.transform.SetParent(parent, true);
-            car.transform.localRotation = Quaternion.Euler(0f, CarFrontYaw - showroomYaw, 0f);
-            var renderers = car.GetComponentsInChildren<Renderer>();
-            var bounds = renderers[0].bounds;
-            foreach (var r in renderers) bounds.Encapsulate(r.bounds);
-            car.transform.position += new Vector3(parent.position.x - bounds.center.x, parent.position.y - bounds.min.y, parent.position.z - bounds.center.z);
-
-            var paint = CarMaterial($"Car_{CarName}_Body", CarPaint, CarName);
-            var glass = CarGlass();
-            var optics = LitTextured("Car_Optics", CarPack + "textures/lights.jpg", null, Vector2.one, 0.85f);
-            var tyre = CarMaterial($"Car_{CarWheels}", $"{CarWheels}_Diffuse", CarWheels);
-            foreach (var r in renderers)
+            car.transform.SetParent(parent, false);
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>(CarPrefab);
+            if (asset == null)
             {
-                var mats = r.sharedMaterials;
-                for (int i = 0; i < mats.Length; i++)
-                {
-                    string n = mats[i] != null ? mats[i].name : "";
-                    mats[i] = n.StartsWith("Glass") ? glass : n.StartsWith("Optics") ? optics : n.StartsWith("Whee") ? tyre : paint;
-                }
-                r.sharedMaterials = mats;
-                r.shadowCastingMode = ShadowCastingMode.On;
+                Debug.LogError($"[TherapistVR] Missing car prefab {CarPrefab}");
+                return car;
             }
-            foreach (var c in car.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(c);
+            var source = (GameObject)PrefabUtility.InstantiatePrefab(asset);
+            PrefabUtility.UnpackPrefabInstance(source, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            source.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+
+            // Only the parts the pack shows by default; *_Lod, *_Physics and *_Shadow_Lod are inactive.
+            var parts = source.GetComponentsInChildren<MeshRenderer>(false)
+                .Where(r => r.enabled && r.GetComponent<MeshFilter>() is MeshFilter f && f.sharedMesh != null)
+                .ToList();
+            bool IsWheelPart(MeshRenderer r) => r.name.Contains("_Tire_") || r.name.Contains("_Dick_"); // "Dick" = rim
+            var converted = new Dictionary<Material, Material>();
+            Material Convert(Material m) => converted.TryGetValue(m, out var c) ? c : converted[m] = CarMaterial(m);
+
+            var body = new GameObject("Body");
+            body.transform.SetParent(car.transform, false);
+            var bodyMesh = CombineParts(parts.Where(r => !IsWheelPart(r)), Vector3.zero, Convert, out var bodyMats);
+            AddRenderer(body, SaveMesh(bodyMesh, $"Car_{CarName}_Body"), bodyMats);
+
+            // One wheel per corner (rim + tyre), pivoting on its hub so it can roll.
+            var wheels = new List<Transform>();
+            float radius = 0f;
+            foreach (var corner in parts.Where(IsWheelPart).GroupBy(r => (Mathf.Sign(r.bounds.center.x), Mathf.Sign(r.bounds.center.z))))
+            {
+                var hub = corner.First().bounds;
+                foreach (var r in corner) hub.Encapsulate(r.bounds);
+                radius = Mathf.Max(radius, hub.extents.y);
+                string side = (corner.Key.Item1 < 0f ? "Left" : "Right") + (corner.Key.Item2 < 0f ? "Back" : "Front");
+                var wheel = new GameObject("Wheel_" + side);
+                wheel.transform.SetParent(car.transform, false);
+                wheel.transform.localPosition = hub.center; // the source sits at the origin, so world = car-local
+                var mesh = CombineParts(corner, hub.center, Convert, out var wheelMats);
+                AddRenderer(wheel, SaveMesh(mesh, $"Car_{CarName}_Wheel_{side}"), wheelMats);
+                wheels.Add(wheel.transform);
+            }
+            Object.DestroyImmediate(source);
+
+            var spin = car.AddComponent<WheelSpin>();
+            SetFields(spin, new Dictionary<string, object> { { "wheels", wheels.ToArray() }, { "radius", radius } });
+
+            // Centre on the parent, tyres on the ground (the body's lowest point may be a mud flap).
+            var bounds = RendererBounds(car);
+            float groundY = wheels.Min(w => w.GetComponent<Renderer>().bounds.min.y);
+            car.transform.position += new Vector3(parent.position.x - bounds.center.x, parent.position.y - groundY, parent.position.z - bounds.center.z);
             return car;
         }
 
         /// <summary>
-        /// URP Lit material from the pack's texture set. The pack ships separate greyscale Metallic and
-        /// Glossiness maps; URP wants them packed into one texture (R = metallic, A = smoothness).
+        /// Merges <paramref name="renderers"/> (in world space) into one mesh with a submesh per converted
+        /// material, relative to <paramref name="pivot"/>.
         /// </summary>
-        static Material CarMaterial(string name, string albedo, string setName)
+        static Mesh CombineParts(IEnumerable<MeshRenderer> renderers, Vector3 pivot,
+            System.Func<Material, Material> convert, out Material[] materials)
         {
-            var mat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = name };
-            mat.SetTexture("_BaseMap", FindCarTexture(albedo));
-            var packed = PackMetallicGloss(setName);
-            if (packed != null)
+            var toPivot = Matrix4x4.Translate(-pivot);
+            var groups = new Dictionary<Material, List<CombineInstance>>();
+            foreach (var r in renderers)
             {
-                mat.SetTexture("_MetallicGlossMap", packed);
-                mat.EnableKeyword("_METALLICSPECGLOSSMAP");
-                mat.SetFloat("_Smoothness", 1f);            // scales the map's smoothness
-                mat.SetFloat("_SmoothnessTextureChannel", 0f); // from the metallic map's alpha
+                var mesh = r.GetComponent<MeshFilter>().sharedMesh;
+                var mats = r.sharedMaterials;
+                for (int s = 0; s < mesh.subMeshCount; s++)
+                {
+                    var source = mats[Mathf.Min(s, mats.Length - 1)];
+                    if (source == null) continue;
+                    var mat = convert(source);
+                    if (!groups.TryGetValue(mat, out var list)) groups[mat] = list = new List<CombineInstance>();
+                    list.Add(new CombineInstance { mesh = mesh, subMeshIndex = s, transform = toPivot * r.localToWorldMatrix });
+                }
             }
-            else
+
+            var submeshes = new List<CombineInstance>();
+            foreach (var list in groups.Values)
             {
-                mat.SetFloat("_Metallic", 0.3f);
-                mat.SetFloat("_Smoothness", 0.6f);
+                var merged = new Mesh { indexFormat = IndexFormat.UInt32 };
+                merged.CombineMeshes(list.ToArray(), mergeSubMeshes: true, useMatrices: true);
+                submeshes.Add(new CombineInstance { mesh = merged, transform = Matrix4x4.identity });
+            }
+            // Pick the index format up front: changing it after CombineMeshes discards the triangles.
+            int vertexCount = submeshes.Sum(c => c.mesh.vertexCount);
+            var combined = new Mesh { indexFormat = vertexCount <= ushort.MaxValue ? IndexFormat.UInt16 : IndexFormat.UInt32 };
+            combined.CombineMeshes(submeshes.ToArray(), mergeSubMeshes: false, useMatrices: false);
+            foreach (var c in submeshes) Object.DestroyImmediate(c.mesh);
+            combined.RecalculateBounds();
+            materials = groups.Keys.ToArray();
+            return combined;
+        }
+
+        static void AddRenderer(GameObject go, Mesh mesh, Material[] materials)
+        {
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterials = materials;
+            r.shadowCastingMode = ShadowCastingMode.On;
+        }
+
+        /// <summary>Creates or overwrites a mesh asset, keeping its GUID stable across rebuilds.</summary>
+        static Mesh SaveMesh(Mesh mesh, string name)
+        {
+            System.IO.Directory.CreateDirectory(MeshDir);
+            string path = $"{MeshDir}/{name}.asset";
+            mesh.name = name;
+            var existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (existing != null)
+            {
+                EditorUtility.CopySerialized(mesh, existing);
+                Object.DestroyImmediate(mesh);
+                return existing;
+            }
+            AssetDatabase.CreateAsset(mesh, path);
+            return mesh;
+        }
+
+        /// <summary>
+        /// URP Lit replacement for one of the pack's Standard materials. The pack's metallic/gloss values
+        /// suit its arcade look (0.9 metallic tyres, chrome-like lamps), so each kind of part gets
+        /// physically plausible values instead.
+        /// </summary>
+        static Material CarMaterial(Material source)
+        {
+            string part = source.name.StartsWith(CarName + "_") ? source.name.Substring(CarName.Length + 1) : source.name;
+            if (part.StartsWith("Windows")) return CarGlass();
+
+            var albedo = source.HasProperty("_MainTex") ? source.GetTexture("_MainTex") as Texture2D : null;
+            var normal = source.HasProperty("_BumpMap") ? source.GetTexture("_BumpMap") as Texture2D : null;
+            var color = source.HasProperty("_Color") ? source.GetColor("_Color") : Color.white;
+            float metallic, smoothness;
+            if (part.StartsWith("Body"))
+            {
+                albedo = null; // the racing livery
+                color = CarPaintColor;
+                metallic = 0.45f; smoothness = 0.82f; // metallic paint under clear coat
+            }
+            else if (part.StartsWith("Chrome")) { color = new Color(0.85f, 0.85f, 0.85f); metallic = 1f; smoothness = 0.9f; }
+            else if (part.StartsWith("Lights")) { metallic = 0f; smoothness = 0.9f; }      // lamps behind clear lenses
+            else if (part.StartsWith("Wheel")) { metallic = 0.35f; smoothness = 0.45f; }   // alloy rim and rubber share one texture
+            else if (part.StartsWith("Grid") || part.StartsWith("Exhaust")) { metallic = 0.6f; smoothness = 0.5f; }
+            else if (part.StartsWith("Plastics")) { metallic = 0f; smoothness = 0.35f; }   // black trim and bumper inserts
+            else { metallic = 0f; smoothness = 0.15f; }                                    // interior, underside, springs
+
+            var mat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = $"Car_{CarName}_{part}" };
+            mat.SetColor("_BaseColor", color);
+            if (albedo != null) mat.SetTexture("_BaseMap", LimitForQuest(albedo));
+            if (normal != null) mat.SetTexture("_BumpMap", LimitForQuest(normal));
+            mat.SetFloat("_Metallic", metallic);
+            mat.SetFloat("_Smoothness", smoothness);
+            if (source.HasProperty("_Mode") && source.GetFloat("_Mode") == 1f) // cutout: grille mesh, springs
+            {
+                mat.SetFloat("_AlphaClip", 1f);
+                mat.SetFloat("_Cutoff", source.HasProperty("_Cutoff") ? source.GetFloat("_Cutoff") : 0.5f);
             }
             mat.enableInstancing = true;
             var saved = SaveMaterial(mat);
-            if (packed != null) saved.EnableKeyword("_METALLICSPECGLOSSMAP");
+            UnityEditor.BaseShaderGUI.SetMaterialKeywords(saved, UnityEditor.Rendering.Universal.ShaderGUI.LitGUI.SetMaterialKeywords);
             return saved;
         }
 
         static Material CarGlass()
         {
             var mat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "Car_Glass" };
-            mat.SetColor("_BaseColor", new Color(0.04f, 0.05f, 0.06f, 0.55f));
+            mat.SetColor("_BaseColor", new Color(0.04f, 0.05f, 0.06f, 0.45f)); // tinted, but the cabin still reads through it
             mat.SetFloat("_Smoothness", 0.95f);
             mat.SetFloat("_Metallic", 0.1f);
             mat.SetFloat("_Surface", 1f);   // transparent
@@ -422,66 +561,22 @@ namespace TherapistVR.Editor
             return saved;
         }
 
-        static Texture2D FindCarTexture(string baseName)
+        /// <summary>Caps a texture's Android (Quest) import size; the editor/Windows import is untouched.</summary>
+        static Texture2D LimitForQuest(Texture2D texture)
         {
-            foreach (var ext in new[] { ".png", ".jpg" })
+            if (AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(texture)) is TextureImporter importer)
             {
-                // File names in the pack are inconsistently capitalised (Wheel_A_ vs wheel_B_).
-                var dir = CarPack + "textures/";
-                foreach (var file in System.IO.Directory.GetFiles(dir, "*" + ext))
+                var android = importer.GetPlatformTextureSettings("Android");
+                if (!android.overridden || android.maxTextureSize > CarTextureMaxSizeAndroid)
                 {
-                    var fileName = System.IO.Path.GetFileNameWithoutExtension(file);
-                    if (string.Equals(fileName, baseName, System.StringComparison.OrdinalIgnoreCase))
-                        return AssetDatabase.LoadAssetAtPath<Texture2D>(dir + System.IO.Path.GetFileName(file));
+                    android.overridden = true;
+                    android.maxTextureSize = CarTextureMaxSizeAndroid;
+                    android.format = TextureImporterFormat.Automatic; // ASTC on Quest
+                    importer.SetPlatformTextureSettings(android);
+                    importer.SaveAndReimport();
                 }
             }
-            Debug.LogWarning($"[TherapistVR] Car texture '{baseName}' not found");
-            return null;
-        }
-
-        /// <summary>Writes (once) and returns a linear RGBA texture: R = metallic, A = glossiness.</summary>
-        static Texture2D PackMetallicGloss(string setName)
-        {
-            string outPath = $"{TextureDir}/Cars/{setName}_MetallicGloss.png";
-            var existing = AssetDatabase.LoadAssetAtPath<Texture2D>(outPath);
-            if (existing != null) return existing;
-
-            var metallic = FindCarTexture($"{setName}_Metallic");
-            var gloss = FindCarTexture($"{setName}_Glossiness");
-            if (metallic == null || gloss == null) return null;
-
-            Texture2D Load(Texture2D t)
-            {
-                var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false, true);
-                tex.LoadImage(System.IO.File.ReadAllBytes(AssetDatabase.GetAssetPath(t)));
-                return tex;
-            }
-            var m = Load(metallic);
-            var g = Load(gloss);
-            if (g.width != m.width || g.height != m.height)
-            {
-                Debug.LogWarning($"[TherapistVR] {setName}: metallic and gloss maps differ in size; skipping");
-                return null;
-            }
-            var mp = m.GetPixels32();
-            var gp = g.GetPixels32();
-            var outPixels = new Color32[mp.Length];
-            for (int i = 0; i < mp.Length; i++) outPixels[i] = new Color32(mp[i].r, 0, 0, gp[i].r);
-
-            var packed = new Texture2D(m.width, m.height, TextureFormat.RGBA32, false, true);
-            packed.SetPixels32(outPixels);
-            System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(outPath));
-            System.IO.File.WriteAllBytes(outPath, packed.EncodeToPNG());
-            Object.DestroyImmediate(m);
-            Object.DestroyImmediate(g);
-            Object.DestroyImmediate(packed);
-
-            AssetDatabase.ImportAsset(outPath);
-            var importer = (TextureImporter)AssetImporter.GetAtPath(outPath);
-            importer.sRGBTexture = false; // data, not colour
-            importer.alphaSource = TextureImporterAlphaSource.FromInput;
-            importer.SaveAndReimport();
-            return AssetDatabase.LoadAssetAtPath<Texture2D>(outPath);
+            return texture;
         }
 
         // ------------------------------------------------------------------ Sky & rendering

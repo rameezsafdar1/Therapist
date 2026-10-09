@@ -399,6 +399,10 @@ namespace TherapistVR.Editor
                 {
                     case null: p.objectReferenceValue = null; break;
                     case Object o: p.objectReferenceValue = o; break;
+                    case Object[] objects:
+                        p.arraySize = objects.Length;
+                        for (int i = 0; i < objects.Length; i++) p.GetArrayElementAtIndex(i).objectReferenceValue = objects[i];
+                        break;
                     case float f: p.floatValue = f; break;
                     case bool b: p.boolValue = b; break;
                     case Color c: p.colorValue = c; break;
