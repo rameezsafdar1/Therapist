@@ -28,6 +28,11 @@ namespace TherapistVR
         [Tooltip("Local mock server for testing, e.g. http://localhost:9000. Leave empty to use Firebase.")]
         [SerializeField] string mockServer = "";
 
+        [Header("Clinic link")]
+        [Tooltip("Set one per client build (right-click this component > New clinic link). The headset announces " +
+                 "itself under this ID, so the client's dashboard link finds and connects to it without a code.")]
+        [SerializeField] string clinicId = "";
+
         [Header("Timing")]
         [SerializeField] float heartbeatSeconds = 3f;
         [Tooltip("Commands older than this are dropped, e.g. buttons pressed while the headset was asleep.")]
@@ -94,6 +99,7 @@ namespace TherapistVR
 
             StartCoroutine(Run());
             StartCoroutine(Writer());
+            StartCoroutine(StateWriter());
         }
 
         void OnDestroy()
@@ -258,6 +264,17 @@ namespace TherapistVR
             {
                 forceReconnect = true;
             }
+
+            if (status == 200 && !string.IsNullOrWhiteSpace(clinicId))
+            {
+                var entry = new JObject
+                {
+                    ["seen"] = new JObject { [".sv"] = "timestamp" },
+                    ["model"] = SystemInfo.deviceModel,
+                    ["place"] = session != null ? session.State.ToString() : null,
+                };
+                yield return Send("PUT", $"/clinics/{clinicId.Trim()}/headsets/{SessionCode}", entry.ToString(Formatting.None));
+            }
         }
 
         void StartStream()
@@ -351,7 +368,32 @@ namespace TherapistVR
             outbox.Enqueue(new Write { Method = "POST", Path = "log", Body = body.ToString(Formatting.None) });
         }
 
-        /// <summary>Sends one write at a time so log entries keep their order; state goes first.</summary>
+        /// <summary>
+        /// State has its own lane so the dashboard sees a change without waiting behind log writes.
+        /// One request at a time; if the state changes meanwhile, the latest is sent next.
+        /// </summary>
+        IEnumerator StateWriter()
+        {
+            while (true)
+            {
+                if (!canWrite || !sessionReset || !stateDirty)
+                {
+                    yield return null;
+                    continue;
+                }
+
+                stateDirty = false;
+                long status = 0;
+                yield return Send("PUT", "state", StateJson(), (code, _) => status = code);
+                if (status != 200)
+                {
+                    stateDirty = true;
+                    yield return new WaitForSecondsRealtime(1f);
+                }
+            }
+        }
+
+        /// <summary>Sends heartbeats and queued writes one at a time, so log entries keep their order.</summary>
         IEnumerator Writer()
         {
             while (true)
@@ -365,17 +407,6 @@ namespace TherapistVR
                 if (Now >= nextHeartbeat)
                 {
                     yield return Heartbeat();
-                }
-                else if (stateDirty)
-                {
-                    stateDirty = false;
-                    long status = 0;
-                    yield return Send("PUT", "state", StateJson(), (code, _) => status = code);
-                    if (status != 200)
-                    {
-                        stateDirty = true;
-                        yield return new WaitForSecondsRealtime(1f);
-                    }
                 }
                 else if (outbox.Count > 0)
                 {
@@ -415,7 +446,42 @@ namespace TherapistVR
 
         // ---------------------------------------------------------------- helpers
 
-        string Url(string path) => $"{DatabaseRoot}/sessions/{SessionCode}/{path}.json?auth={idToken}";
+        /// <summary>Paths are relative to sessions/{code}, or to the database root when they start with '/'.</summary>
+        string Url(string path) => path.StartsWith("/")
+            ? $"{DatabaseRoot}{path}.json?auth={idToken}"
+            : $"{DatabaseRoot}/sessions/{SessionCode}/{path}.json?auth={idToken}";
+
+        /// <summary>The dashboard link to send a client: Firebase Hosting for this project, plus the clinic ID.</summary>
+        public string DashboardLink
+        {
+            get
+            {
+                if (!Uri.TryCreate(databaseUrl.Trim(), UriKind.Absolute, out var uri)) return null;
+                string project = uri.Host.Split('.')[0].Replace("-default-rtdb", "");
+                string clinic = clinicId.Trim();
+                return clinic.Length > 0 ? $"https://{project}.web.app/?clinic={clinic}" : $"https://{project}.web.app/";
+            }
+        }
+
+#if UNITY_EDITOR
+        [ContextMenu("New clinic link (copies it)")]
+        void NewClinicLink()
+        {
+            UnityEditor.Undo.RecordObject(this, "New clinic link");
+            var bytes = new byte[12];
+            using (var rng = System.Security.Cryptography.RandomNumberGenerator.Create()) rng.GetBytes(bytes);
+            clinicId = Convert.ToBase64String(bytes).Replace('+', '-').Replace('/', '_'); // 16 URL-safe characters
+            UnityEditor.EditorUtility.SetDirty(this);
+            CopyDashboardLink();
+        }
+
+        [ContextMenu("Copy dashboard link")]
+        void CopyDashboardLink()
+        {
+            GUIUtility.systemCopyBuffer = DashboardLink;
+            Debug.Log($"[Relay] Dashboard link copied: {DashboardLink}");
+        }
+#endif
 
         IEnumerator Send(string method, string path, string json, Action<long, string> done = null)
         {

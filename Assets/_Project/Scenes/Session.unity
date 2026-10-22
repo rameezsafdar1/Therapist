@@ -21568,9 +21568,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 874a16ddb6118314891d08f2732cdff2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TherapistVR.FirebaseRelay
-  databaseUrl: 
-  apiKey: 
+  databaseUrl: https://therapist-c5de1-default-rtdb.asia-southeast1.firebasedatabase.app
+  apiKey: AIzaSyDL265xiLubRpbG_vlNbM_Lm89SZxau5y0
   mockServer: 
+  clinicId: Vzq4pRljr5v1p99m
   heartbeatSeconds: 3
   staleCommandSeconds: 15
   streamStallSeconds: 75
@@ -31338,7 +31339,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2243020122246761220, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 40
+      value: 44.7
       objectReference: {fileID: 0}
     - target: {fileID: 2243020122246761220, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_AnchoredPosition.y
@@ -31506,7 +31507,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4750419575382347206, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 40
+      value: 44.7
       objectReference: {fileID: 0}
     - target: {fileID: 4750419575382347206, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_AnchoredPosition.y

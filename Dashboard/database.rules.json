@@ -24,6 +24,17 @@
           }
         }
       }
+    },
+    "clinics": {
+      "$clinic": {
+        ".read": "auth != null && $clinic.matches(/^[A-Za-z0-9_-]{16,64}$/)",
+        "headsets": {
+          "$code": {
+            ".write": "auth != null && root.child('sessions/' + $code + '/owner').val() === auth.uid",
+            ".validate": "newData.hasChild('seen') && newData.child('seen').val() <= now"
+          }
+        }
+      }
     }
   }
 }

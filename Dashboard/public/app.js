@@ -5,6 +5,8 @@
 //   sessions/{code}/heartbeat  server timestamp, rewritten by the headset every few seconds
 //   sessions/{code}/log        session log entries {t, m}
 //   sessions/{code}/commands   we push SessionCommand JSON here; the headset runs and deletes it
+//   clinics/{clinic}/headsets  each headset built with a clinic ID announces {seen, model, place} here,
+//                              so a ?clinic= link can find and connect to it without typing a code
 (() => {
   "use strict";
 
@@ -17,6 +19,7 @@
 
   const OFFLINE_AFTER_MS = 10000;
   const CODE_PATTERN = /^[A-Z0-9]{6}$/;
+  const CLINIC_PATTERN = /^[A-Za-z0-9_-]{16,64}$/;
 
   const $ = (id) => document.getElementById(id);
   const ui = {
@@ -24,6 +27,7 @@
     place: $("st-place"), placeSub: $("st-place-sub"), car: $("st-car"), carSub: $("st-car-sub"),
     timer: $("st-timer"), timerBar: $("st-timer-bar"), seats: $("seats"), log: $("log-list"),
     slider: $("distance-slider"), sliderOut: $("distance-out"), emergency: $("emergency"),
+    headsets: $("headsets"),
   };
 
   let auth = null;             // {idToken, refreshToken, expiresAt}
@@ -34,6 +38,13 @@
   let linkError = null;
   let reconnectTimer = null;
   let sliderDragging = false;
+  let signingIn = null;
+
+  let clinic = null;
+  let lobbySource = null;
+  let lobby = null;            // mirror of clinics/{clinic}/headsets
+  const lobbyBeat = {};        // code -> Date.now() of the last announcement we saw
+  let lobbyTimer = null;
 
   // ---------------------------------------------------------------- auth (anonymous)
 
@@ -75,7 +86,10 @@
   }
 
   async function token() {
-    if (!auth || Date.now() > auth.expiresAt - 5 * 60 * 1000) await signIn();
+    if (!auth || Date.now() > auth.expiresAt - 5 * 60 * 1000) {
+      signingIn = signingIn || signIn().finally(() => (signingIn = null));
+      await signingIn;
+    }
     return auth.idToken;
   }
 
@@ -93,7 +107,7 @@
       tree = null;
       lastBeat = 0;
       localStorage.setItem("dashboard.code", code);
-      history.replaceState(null, "", `?code=${code}`);
+      if (!clinic) history.replaceState(null, "", `?code=${code}`);
     }
     linkError = null;
     render();
@@ -109,8 +123,8 @@
       if (mine !== source) return;
       const msg = JSON.parse(e.data);
       const initial = tree === null;
-      if (patch) for (const [k, v] of Object.entries(msg.data || {})) apply(join(msg.path, k), v);
-      else apply(msg.path, msg.data);
+      if (patch) for (const [k, v] of Object.entries(msg.data || {})) tree = applyAt(tree, join(msg.path, k), v);
+      else tree = applyAt(tree, msg.path, msg.data);
       if (!initial && touches(msg, "heartbeat")) lastBeat = Date.now();
       linkError = null;
       render();
@@ -149,11 +163,11 @@
     return msg.data && typeof msg.data === "object" && key in msg.data;
   }
 
-  function apply(path, value) {
+  function applyAt(root, path, value) {
     const parts = path.split("/").filter(Boolean);
-    if (!parts.length) { tree = value ?? {}; return; }
-    if (!tree || typeof tree !== "object") tree = {};
-    let node = tree;
+    if (!parts.length) return value ?? {};
+    if (!root || typeof root !== "object") root = {};
+    let node = root;
     for (const p of parts.slice(0, -1)) {
       if (!node[p] || typeof node[p] !== "object") node[p] = {};
       node = node[p];
@@ -161,6 +175,54 @@
     const last = parts[parts.length - 1];
     if (value === null) delete node[last];
     else node[last] = value;
+    return root;
+  }
+
+  // ---------------------------------------------------------------- clinic lobby
+
+  async function watchLobby() {
+    clearTimeout(lobbyTimer);
+    if (lobbySource) lobbySource.close();
+    try {
+      lobbySource = new EventSource(`${dbRoot}/clinics/${clinic}/headsets.json?auth=${await token()}`);
+    } catch (e) {
+      lobbyTimer = setTimeout(watchLobby, 5000);
+      return;
+    }
+    const mine = lobbySource;
+    const onData = (patch) => (e) => {
+      if (mine !== lobbySource) return;
+      const msg = JSON.parse(e.data);
+      const initial = lobby === null;
+      const updates = patch ? Object.entries(msg.data || {}).map(([k, v]) => [join(msg.path, k), v]) : [[msg.path, msg.data]];
+      for (const [path, value] of updates) {
+        lobby = applyAt(lobby, path, value);
+        const key = path.split("/").filter(Boolean)[0];
+        if (!initial && key) lobbyBeat[key] = Date.now();
+      }
+      autoConnect();
+      render();
+    };
+    lobbySource.addEventListener("put", onData(false));
+    lobbySource.addEventListener("patch", onData(true));
+    lobbySource.addEventListener("auth_revoked", () => { auth = null; lobbyTimer = setTimeout(watchLobby, 0); });
+    lobbySource.onerror = () => {
+      if (mine === lobbySource && lobbySource.readyState === EventSource.CLOSED) lobbyTimer = setTimeout(watchLobby, 2000);
+    };
+    // Re-open with a fresh token before the current one expires.
+    lobbyTimer = setTimeout(watchLobby, Math.max(60000, auth.expiresAt - Date.now() - 5 * 60 * 1000));
+  }
+
+  const onlineHeadsets = () =>
+    Object.keys(lobby || {}).filter((c) => Date.now() - (lobbyBeat[c] || 0) < OFFLINE_AFTER_MS).sort();
+
+  // Connect by itself when exactly one of the clinic's headsets is online, unless we are
+  // already on one of the clinic's headsets.
+  function autoConnect() {
+    const online = onlineHeadsets();
+    if (online.length !== 1 || online[0] === code) return;
+    if (code && lobby && code in lobby) return;
+    connect(online[0]);
   }
 
   // ---------------------------------------------------------------- commands
@@ -241,8 +303,13 @@
     ui.linkText.textContent = linkLabel;
     if (document.activeElement !== ui.input) ui.input.value = code || "";
 
+    renderHeadsets();
+
     let banner = linkError;
     if (!banner && !dbRoot) banner = "Firebase is not configured. Fill in public/config.js (see Dashboard/README.md).";
+    if (!banner && clinic && !code) banner = onlineHeadsets().length > 1
+      ? "Several headsets are on. Choose one at the top of the page."
+      : "Looking for your headset… Turn on the Quest and start the Therapist app. It connects by itself.";
     if (!banner && !code) banner = "Enter the code shown on the in-headset control panel (left controller menu button).";
     if (!banner && linkKind === "waiting") banner = `No headset has used code ${code} yet. Start the app on the Quest and check the code.`;
     if (!banner && linkKind === "offline") banner = "The headset stopped responding. It may be asleep (taken off) or off Wi-Fi. Controls resume when it reconnects.";
@@ -337,12 +404,42 @@
     }
   }
 
+  function renderHeadsets() {
+    ui.form.hidden = !!clinic;
+    ui.headsets.hidden = !clinic;
+    if (!clinic) return;
+    const online = onlineHeadsets();
+    const codes = Object.keys(lobby || {}).filter((c) => online.includes(c) || c === code).sort();
+    const key = codes.map((c) => `${c}:${online.includes(c)}:${c === code}`).join("|");
+    if (ui.headsets.dataset.key === key && ui.headsets.children.length) return;
+    ui.headsets.dataset.key = key;
+    ui.headsets.replaceChildren(...codes.map((c) => {
+      const b = document.createElement("button");
+      b.className = "btn chip headset" + (c === code ? " active" : "");
+      b.dataset.online = online.includes(c);
+      b.textContent = `${lobby[c].model || "Headset"} · ${c}`;
+      b.title = online.includes(c) ? "Connect to this headset" : "Offline";
+      b.addEventListener("click", () => connect(c));
+      return b;
+    }));
+    if (!codes.length) ui.headsets.innerHTML = '<span class="card-sub">No headset on yet</span>';
+  }
+
   const clock = (sec) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
 
   // Re-evaluate "headset offline" even when no data arrives.
   setInterval(render, 1000);
 
-  const initial = (new URLSearchParams(location.search).get("code") || localStorage.getItem("dashboard.code") || "").toUpperCase();
+  const params = new URLSearchParams(location.search);
+  const clinicParam = params.get("clinic") || localStorage.getItem("dashboard.clinic") || "";
+  if (CLINIC_PATTERN.test(clinicParam)) {
+    clinic = clinicParam;
+    localStorage.setItem("dashboard.clinic", clinic);
+    if (!params.get("clinic")) history.replaceState(null, "", `?clinic=${clinic}`);
+  }
+
+  const initial = (params.get("code") || localStorage.getItem("dashboard.code") || "").toUpperCase();
   render();
+  if (dbRoot && clinic) watchLobby();
   if (dbRoot && CODE_PATTERN.test(initial)) connect(initial);
 })();

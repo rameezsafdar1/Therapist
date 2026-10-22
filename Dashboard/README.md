@@ -9,9 +9,14 @@ Therapist browser  ──commands──▶  Firebase  ──stream──▶  Que
                    ◀──state, log, heartbeat──          ◀──
 ```
 
-- Each headset has a 6-character **code**, made the first time the app runs and kept after that.
-  To see it, open the in-headset panel with the left controller **menu** button. The dashboard
-  remembers the last code you entered.
+- **Clinic link (recommended for clients):** each client build carries a clinic ID, and you send
+  the client a link such as `https://therapist-c5de1.web.app/?clinic=Vzq4pRljr5v1p99m`. When they
+  open it, the page finds their headset as soon as the app is running and connects by itself, so
+  nobody types a code. If several of the clinic's headsets are on, the page lists them to choose
+  from. See [Sending a build to a client](#sending-a-build-to-a-client).
+- Each headset also has a 6-character **code**, made the first time the app runs and kept after
+  that. It is shown at the bottom of the in-headset panel (left controller **menu** button), and the
+  plain dashboard link (without `?clinic=`) can connect with it.
 - The dashboard only enables the buttons the headset will accept right now. For example, "Show car"
   works only in the exposure environment.
 - **Emergency return** (or the **Esc** key) works at any time.
@@ -53,6 +58,19 @@ Therapist browser  ──commands──▶  Firebase  ──stream──▶  Que
    The dashboard is then at `https://<your-project-id>.web.app`. Bookmark it on the therapist's PC.
 
 Rebuild the Quest app after step 5 so the build has the Firebase settings.
+
+## Sending a build to a client
+
+1. In Unity, open the **Session** scene and select **Session → Web Dashboard Relay**.
+2. Right-click the **Firebase Relay** component header and choose **New clinic link (copies it)**.
+   This creates a new clinic ID and copies the client's dashboard link to the clipboard. To reuse an
+   existing client's ID, paste it into **Clinic Id**, then choose **Copy dashboard link**.
+3. Save the scene, then build the APK.
+4. Send the client the APK and the link. They install the APK, start the app on the Quest, and open
+   the link on their PC. That's all they need to do.
+
+Treat the link like a key. Anyone who has it can control that clinic's headsets while they're on.
+To shut out an old link, make a new clinic link and send the client a new build.
 
 ## Running a session
 
