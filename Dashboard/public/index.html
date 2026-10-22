@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Therapist Controls</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span>Therapist controls</span>
+    </div>
+    <form id="code-form" class="code-form" autocomplete="off">
+      <label for="code-input">Headset code</label>
+      <input id="code-input" maxlength="6" placeholder="ABC123" spellcheck="false" autocapitalize="characters">
+      <button type="submit" class="btn btn-quiet">Connect</button>
+    </form>
+    <div id="link" class="link" data-state="idle">
+      <span class="dot" aria-hidden="true"></span>
+      <span id="link-text">Not connected</span>
+    </div>
+  </header>
+
+  <div id="banner" class="banner" hidden></div>
+
+  <main class="layout">
+    <section class="status" aria-label="Session status">
+      <div class="card">
+        <div class="card-label">Patient is in</div>
+        <div id="st-place" class="card-value">—</div>
+        <div id="st-place-sub" class="card-sub"></div>
+      </div>
+      <div class="card">
+        <div class="card-label">Vehicle</div>
+        <div id="st-car" class="card-value">—</div>
+        <div id="st-car-sub" class="card-sub"></div>
+      </div>
+      <div class="card">
+        <div class="card-label">Timer</div>
+        <div id="st-timer" class="card-value mono">—</div>
+        <div class="meter"><div id="st-timer-bar" class="meter-fill"></div></div>
+      </div>
+    </section>
+
+    <section class="controls" aria-label="Controls">
+      <div class="group">
+        <h2>Environment</h2>
+        <div class="row">
+          <button class="btn" data-cmd="GoToExposure">Go to exposure</button>
+          <button class="btn" data-cmd="ReturnToSafeSpace">Return to safe space</button>
+        </div>
+        <div class="sub-label">Safe space seat</div>
+        <div id="seats" class="row wrap"></div>
+      </div>
+
+      <div class="group">
+        <h2>Vehicle</h2>
+        <div class="row">
+          <button class="btn" data-cmd="ShowObject">Show car</button>
+          <button class="btn" data-cmd="HideObject">Hide car</button>
+        </div>
+        <div class="sub-label">Distance</div>
+        <div class="row wrap segmented">
+          <button class="btn chip" data-cmd="SetDistance" data-meters="5">5 m</button>
+          <button class="btn chip" data-cmd="SetDistance" data-meters="10">10 m</button>
+          <button class="btn chip" data-cmd="SetDistance" data-meters="20">20 m</button>
+          <button class="btn chip" data-cmd="SetDistance" data-meters="30">30 m</button>
+          <button class="btn chip" data-cmd="SetDistance" data-meters="50">50 m</button>
+          <button class="btn chip" data-cmd="SetDistance" data-meters="100">100 m</button>
+        </div>
+        <div class="slider-row">
+          <input id="distance-slider" type="range" min="3" max="100" step="1" value="30" aria-label="Custom distance">
+          <output id="distance-out" class="mono">30 m</output>
+        </div>
+      </div>
+
+      <div class="group">
+        <h2>Timer</h2>
+        <div class="row wrap">
+          <button class="btn chip" data-cmd="StartTimer" data-seconds="30">30 s</button>
+          <button class="btn chip" data-cmd="StartTimer" data-seconds="60">60 s</button>
+          <button class="btn chip" data-cmd="StartTimer" data-seconds="120">2 min</button>
+          <button class="btn chip" data-cmd="StopTimer">Stop</button>
+        </div>
+      </div>
+
+      <button id="emergency" class="btn emergency" data-cmd="EmergencyReturn">
+        Emergency return
+        <span class="kbd">Esc</span>
+      </button>
+    </section>
+
+    <aside class="log" aria-label="Session log">
+      <h2>Session log</h2>
+      <ol id="log-list"></ol>
+    </aside>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -45,6 +45,7 @@ namespace TherapistVR
         public ExposureObject ExposureObject => exposureObject;
         public ExposureTimer Timer => timer;
         public string CurrentSeatName => currentSeat != null ? currentSeat.SeatName : null;
+        public string[] SeatNames => Array.ConvertAll(seats, s => s.SeatName);
 
         /// <summary>Raised on the main thread whenever anything observable changes.</summary>
         public event Action StateChanged;

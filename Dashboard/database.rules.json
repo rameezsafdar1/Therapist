@@ -1,0 +1,29 @@
+{
+  "rules": {
+    "sessions": {
+      "$code": {
+        ".read": "auth != null && $code.matches(/^[A-Z0-9]{6}$/)",
+
+        "owner": {
+          ".write": "auth != null && (!data.exists() || data.val() === auth.uid) && newData.val() === auth.uid"
+        },
+        "state": {
+          ".write": "auth != null && root.child('sessions/' + $code + '/owner').val() === auth.uid"
+        },
+        "heartbeat": {
+          ".write": "auth != null && root.child('sessions/' + $code + '/owner').val() === auth.uid"
+        },
+        "log": {
+          ".write": "auth != null && root.child('sessions/' + $code + '/owner').val() === auth.uid"
+        },
+        "commands": {
+          ".write": "auth != null && root.child('sessions/' + $code + '/owner').val() === auth.uid",
+          "$id": {
+            ".write": "auth != null && root.child('sessions/' + $code + '/owner').exists()",
+            ".validate": "newData.hasChildren(['type', 'at']) && newData.child('type').isString() && newData.child('type').val().length < 32 && newData.child('at').val() <= now"
+          }
+        }
+      }
+    }
+  }
+}

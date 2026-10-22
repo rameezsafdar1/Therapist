@@ -35,12 +35,14 @@ namespace TherapistVR
         {
             session = SessionController.Instance;
             if (session != null) session.StateChanged += Refresh;
+            if (FirebaseRelay.Instance != null) FirebaseRelay.Instance.StatusChanged += Refresh;
             SetVisible(startVisible);
         }
 
         void OnDestroy()
         {
             if (session != null) session.StateChanged -= Refresh;
+            if (FirebaseRelay.Instance != null) FirebaseRelay.Instance.StatusChanged -= Refresh;
         }
 
         public void SetVisible(bool visible)
@@ -81,6 +83,10 @@ namespace TherapistVR
             string timerText = timer.IsRunning ? $"Timer {Mathf.CeilToInt(timer.Remaining)} s" : "Timer off";
 
             status.text = $"{place}   |   {carText}   |   {timerText}";
+
+            var relay = FirebaseRelay.Instance;
+            if (relay != null && relay.Status != FirebaseRelay.ConnectionStatus.NotConfigured)
+                status.text += $"\nWeb dashboard code {relay.SessionCode} · {relay.Status}";
         }
     }
 }

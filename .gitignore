@@ -44,3 +44,6 @@ Thumbs.db
 
 # Local tool cache
 .utmp/
+
+# Firebase CLI cache
+Dashboard/.firebase/
